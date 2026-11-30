@@ -12,11 +12,11 @@ if curl -sf http://localhost:3100/api/v1/health >/dev/null; then
   exit 0
 fi
 
-cd "$ROOT/apps/backend" && uv run app &
+cd "$ROOT/backend" && uv run app &
 BACK=$!
 for i in $(seq 60); do curl -sf http://127.0.0.1:8100/api/v1/health >/dev/null && break; sleep 2; done
 
-cd "$ROOT/apps/frontend" && BACKEND_ORIGIN=http://127.0.0.1:8100 npx next dev --turbopack -H 127.0.0.1 -p 3100 &
+cd "$ROOT/frontend" && BACKEND_ORIGIN=http://127.0.0.1:8100 npx next dev --turbopack -H 127.0.0.1 -p 3100 &
 FRONT=$!
 trap 'kill $BACK $FRONT 2>/dev/null' EXIT INT TERM
 for i in $(seq 60); do curl -sf http://localhost:3100 >/dev/null && break; sleep 2; done
